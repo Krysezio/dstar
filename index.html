@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff4fa3">
+<meta name="description" content="D.star — un nouveau compliment à chaque ouverture.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="D.star">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="D.star 💗">
+<meta property="og:description" content="Un nouveau compliment à chaque ouverture.">
+<meta property="og:image" content="https://krysezio.github.io/dstar/icon-512.png">
+<title>D.star</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Poppins:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --pink:#ff4fa3; --pink-deep:#e0287f; --pink-soft:#ffe3f0; --ink:#3a1530; --bg:#fff7fb; --wa:#25d366; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 20% 10%,#ffd6ea 0,transparent 45%),
+               radial-gradient(circle at 85% 90%,#ffe9c7 0,transparent 40%),var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    min-height:100vh;min-height:100dvh;overflow-x:hidden;
+    padding:calc(24px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  header{display:flex;align-items:center;gap:10px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:28px;letter-spacing:-.5px}
+  .brand span{color:var(--pink)}
+  .logo{
+    display:grid;place-items:center;color:#fff;font-family:'Poppins',sans-serif;font-weight:700;
+    background:linear-gradient(180deg,#ff7fbd,#ff3d97);border-radius:22%;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);user-select:none;
+  }
+  .logo.sm{width:38px;height:38px;font-size:24px}
+  .logo.lg{width:128px;height:128px;font-size:80px;cursor:pointer;
+    filter:drop-shadow(0 14px 22px rgba(224,40,127,.35));transition:transform .2s}
+  .logo.lg:hover{transform:translateY(-3px)}
+  .logo.pop{animation:pop .7s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes pop{0%{transform:scale(1) rotate(0)}35%{transform:scale(.8) rotate(-12deg)}70%{transform:scale(1.1) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:520px;gap:32px;padding:20px 0}
+  .card{background:#fff;border-radius:26px;padding:34px 26px;width:100%;text-align:center;
+    box-shadow:0 2px 0 var(--pink-soft),0 20px 50px -20px rgba(224,40,127,.3);
+    min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  .label{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--pink)}
+  .compliment{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(22px,5.6vw,29px);line-height:1.3}
+  .compliment.fade{animation:fade .6s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
+  .row{display:flex;gap:10px}
+  .btn{font-family:inherit;font-weight:800;font-size:16px;border:0;border-radius:999px;padding:15px 22px;
+    cursor:pointer;transition:transform .15s,background .15s;text-decoration:none;text-align:center;
+    display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+  .btn:active{transform:scale(.96)}
+  .primary{background:var(--pink);color:#fff;box-shadow:0 8px 18px -6px rgba(224,40,127,.6)}
+  .ghost{background:var(--pink-soft);color:var(--pink-deep)}
+  .wa{background:var(--wa);color:#fff;box-shadow:0 8px 18px -6px rgba(37,211,102,.6)}
+  .wa svg{width:20px;height:20px}
+  footer{font-size:13px;opacity:.6;text-align:center}
+  .toast{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo sm" aria-hidden="true">D</div>
+    <div class="brand">D<span>.</span>star</div>
+  </header>
+
+  <main>
+    <div id="logo" class="logo lg" role="button" aria-label="Nouveau compliment">D</div>
+
+    <div class="card">
+      <div class="label">Ton compliment du jour</div>
+      <p class="compliment fade" id="compliment">…</p>
+    </div>
+
+    <div class="actions">
+      <div class="row">
+        <button class="btn primary" id="again">✨ Un autre</button>
+        <button class="btn ghost" id="copy">Copier</button>
+      </div>
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zm8.4-18.2C18.2 1.3 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.6-8.3z"/></svg>
+        Partager sur WhatsApp
+      </a>
+    </div>
+  </main>
+
+  <footer id="count"></footer>
+  <div class="toast" id="toast"></div>
+
+<script>
+const COMPLIMENTS = [
+  "Ta façon de voir les choses rend le monde un peu plus intéressant.",
+  "Tu as un sourire qui change l'ambiance d'une pièce.",
+  "Les gens se sentent bien quand tu es là.",
+  "Tu es plus fort·e que tu ne le crois.",
+  "Ta gentillesse ne passe jamais inaperçue.",
+  "Tu as un talent rare pour rendre les choses simples.",
+  "Ton énergie est contagieuse — dans le bon sens.",
+  "Tu mérites tout le bien qui t'arrive.",
+  "Tu as un humour qui fait du bien.",
+  "Ta curiosité est une vraie force.",
+  "Tu fais partie de ces personnes qu'on est content·e de connaître.",
+  "Tu as du goût. Vraiment.",
+  "Ton courage inspire plus de monde que tu ne l'imagines.",
+  "Tu sais écouter, et c'est précieux.",
+  "Tu rends les journées des autres plus légères.",
+  "Tu as une manière unique d'être toi, et c'est parfait.",
+  "Tes idées valent la peine d'être entendues.",
+  "Tu progresses, même les jours où tu ne le vois pas.",
+  "Ta persévérance force le respect.",
+  "Tu as un cœur immense.",
+  "Tu es la preuve que la bienveillance existe encore.",
+  "Tu as une présence qui rassure.",
+  "Tu transformes les petits moments en bons souvenirs.",
+  "Tu as un regard qui pétille.",
+  "Ta créativité n'a pas de limite.",
+  "Tu as le don de trouver les bons mots.",
+  "On peut compter sur toi, et ça se sent.",
+  "Tu rends fier·ère les gens qui t'aiment.",
+  "Tu es une belle personne, dedans comme dehors.",
+  "Ton rire est l'un des meilleurs sons qui existent.",
+  "Tu as une intelligence qui va bien au-delà des diplômes.",
+  "Tu sais rebondir, et c'est une super-qualité.",
+  "Tu donnes envie aux autres de faire mieux.",
+  "Tu as une élégance naturelle.",
+  "Tu illumines les conversations.",
+  "Ta patience est remarquable.",
+  "Tu as un instinct très sûr.",
+  "Tu es exactement là où tu dois être pour grandir.",
+  "Tu as une sacrée personnalité — et c'est un compliment.",
+  "Le monde est mieux avec toi dedans.",
+  "Tu as une façon d'encourager les autres qui fait des miracles.",
+  "Tu es quelqu'un de vrai, et c'est rare.",
+  "Tu as fait du chemin. Prends une seconde pour le remarquer.",
+  "Ton optimisme est une lumière pour les autres.",
+  "Tu as de l'allure, aujourd'hui comme les autres jours.",
+  "Tu es capable de grandes choses — tu l'as déjà prouvé.",
+  "Ta générosité fait une vraie différence.",
+  "Tu as le sens des détails qui comptent.",
+  "Tu es une excellente compagnie.",
+  "Tu rends les choses difficiles un peu plus faciles pour ceux qui t'entourent.",
+  "Tu as une imagination incroyable.",
+  "Même tes mauvais jours ont du panache.",
+  "Tu es à la hauteur. Toujours.",
+  "Tu as le don de mettre les gens à l'aise.",
+  "Tu es une source d'inspiration discrète mais réelle.",
+  "Tu as un bon fond, et ça se voit.",
+  "Ta détermination est impressionnante.",
+  "Tu es plus apprécié·e que tu ne le penses.",
+  "Tu as une voix qui compte.",
+  "Aujourd'hui est une bonne journée, parce que tu es dedans. ✨"
+];
+
+// Adresse publique de l'appli (remplie au déploiement). Vide = adresse de la page courante.
+const APP_URL = 'https://krysezio.github.io/dstar/';
+
+const STORE='dstar_v1';
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||null}catch(e){return null}}
+function save(s){try{localStorage.setItem(STORE,JSON.stringify(s))}catch(e){}}
+function shuffle(n,avoid){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(avoid!=null&&a[0]===avoid&&n>1){[a[0],a[1]]=[a[1],a[0]]}return a}
+
+let state=load();
+if(!state||!Array.isArray(state.order)||state.order.length!==COMPLIMENTS.length){
+  state={order:shuffle(COMPLIMENTS.length),pos:0,opens:0,last:null};
+}
+const el=document.getElementById('compliment');
+const logo=document.getElementById('logo');
+const wa=document.getElementById('wa');
+
+function appUrl(){
+  if(APP_URL && !APP_URL.startsWith('__')) return APP_URL;
+  return location.origin + location.pathname;
+}
+function updateShare(){
+  const text = `💗 « ${el.textContent} »\n\nUn compliment par jour avec D.star 👉 ${appUrl()}`;
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+}
+
+function next(){
+  if(state.pos>=state.order.length){state.order=shuffle(COMPLIMENTS.length,state.last);state.pos=0}
+  const idx=state.order[state.pos++];state.last=idx;state.opens++;save(state);
+  el.classList.remove('fade');void el.offsetWidth;el.textContent=COMPLIMENTS[idx];el.classList.add('fade');
+  logo.classList.remove('pop');void logo.offsetWidth;logo.classList.add('pop');
+  document.getElementById('count').textContent=`Compliment n°${state.opens} · ${COMPLIMENTS.length-state.pos} nouveaux avant le prochain tour`;
+  updateShare();
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+
+document.getElementById('again').addEventListener('click',next);
+logo.addEventListener('click',next);
+document.getElementById('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(el.textContent);toast('Copié 💗')}catch(e){toast('Copie impossible ici')}
+});
+
+next(); // un nouveau compliment à chaque ouverture
+
+// Mode appli hors ligne (actif une fois hébergée)
+if('serviceWorker' in navigator){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
