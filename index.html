@@ -68,6 +68,9 @@
   .toast{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
     background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
   .toast.show{opacity:1}
+
+  #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  #fx .it{position:absolute;top:0;left:0;will-change:transform;filter:drop-shadow(0 6px 8px rgba(58,21,48,.25))}
 </style>
 </head>
 <body>
@@ -98,6 +101,7 @@
 
   <footer id="count"></footer>
   <div class="toast" id="toast"></div>
+  <div id="fx" aria-hidden="true"></div>
 
 <script>
 const COMPLIMENTS = [
@@ -195,6 +199,7 @@ function next(){
   logo.classList.remove('pop');void logo.offsetWidth;logo.classList.add('pop');
   document.getElementById('count').textContent=`Compliment n°${state.opens} · ${COMPLIMENTS.length-state.pos} nouveaux avant le prochain tour`;
   updateShare();
+  if(typeof firstShown!=='undefined' && firstShown) burst();
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
 
@@ -204,7 +209,54 @@ document.getElementById('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(el.textContent);toast('Copié 💗')}catch(e){toast('Copie impossible ici')}
 });
 
+// ===== Pluie de billets, lingots et parfums =====
+const SVGS = {
+  billet: `<svg viewBox="0 0 120 64" width="78" height="42"><rect x="2" y="2" width="116" height="60" rx="6" fill="#7cc58a" stroke="#3f8a52" stroke-width="3"/><rect x="10" y="10" width="100" height="44" rx="4" fill="none" stroke="#3f8a52" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="60" cy="32" r="15" fill="#a9dcb3" stroke="#3f8a52" stroke-width="2"/><text x="60" y="39" font-family="Arial" font-weight="700" font-size="20" fill="#2f6e40" text-anchor="middle">€</text><text x="20" y="25" font-family="Arial" font-weight="700" font-size="11" fill="#2f6e40">500</text><text x="100" y="50" font-family="Arial" font-weight="700" font-size="11" fill="#2f6e40" text-anchor="end">500</text></svg>`,
+  lingot: `<svg viewBox="0 0 120 64" width="70" height="38"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#c58a12"/></linearGradient></defs><polygon points="22,6 98,6 116,58 4,58" fill="url(#gold)" stroke="#9c6b08" stroke-width="3" stroke-linejoin="round"/><polygon points="30,14 90,14 100,50 20,50" fill="none" stroke="#fff6c9" stroke-opacity=".7" stroke-width="2"/><text x="60" y="39" font-family="Arial" font-weight="700" font-size="13" fill="#8a5d06" text-anchor="middle">999.9</text></svg>`,
+  parfum: `<svg viewBox="0 0 64 96" width="40" height="60"><defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc2e0"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient></defs><rect x="24" y="4" width="16" height="16" rx="3" fill="#e9b949" stroke="#a9781a" stroke-width="2"/><rect x="27" y="20" width="10" height="8" fill="#f4d27a"/><rect x="6" y="28" width="52" height="62" rx="16" fill="url(#glass)" stroke="#d6337f" stroke-width="2.5"/><path d="M14 40 q4 -6 10 -4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><path d="M32 30 l-10 -7 l0 14 z M32 30 l10 -7 l0 14 z" fill="#3a1530"/><circle cx="32" cy="30" r="3" fill="#3a1530"/></svg>`
+};
+const KINDS = ['billet','billet','lingot','parfum'];
+const fx = document.getElementById('fx');
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spawn(kind){ const d=document.createElement('div'); d.className='it'; d.innerHTML=SVGS[kind]; fx.appendChild(d); return d; }
+function pick(){ return KINDS[Math.floor(Math.random()*KINDS.length)]; }
+const W=()=>innerWidth, H=()=>innerHeight;
+
+// À l'ouverture : tout tombe du haut vers le bas
+function rain(){
+  const n = calm ? 12 : 48;
+  for(let i=0;i<n;i++){
+    const d=spawn(pick()); const x=Math.random()*(W()-40); const drift=(Math.random()-.5)*160;
+    const r0=Math.random()*360, r1=r0+(Math.random()-.5)*540;
+    const a=d.animate([
+      {transform:`translate(${x}px,-120px) rotate(${r0}deg)`},
+      {transform:`translate(${x+drift}px,${H()+120}px) rotate(${r1}deg)`}
+    ],{duration:2200+Math.random()*1800,delay:Math.random()*1600,easing:'cubic-bezier(.35,.05,.6,1)',fill:'both'});
+    a.onfinish=()=>d.remove();
+  }
+}
+
+// À chaque nouveau compliment : jaillissement depuis le bas de l'écran
+function burst(){
+  const n = calm ? 6 : 20;
+  for(let i=0;i<n;i++){
+    const d=spawn(pick());
+    const x0=W()*(.15+Math.random()*.7), x1=x0+(Math.random()-.5)*W()*.6;
+    const peak=H()*(.12+Math.random()*.2);
+    const r=(Math.random()-.5)*720;
+    const a=d.animate([
+      {transform:`translate(${x0}px,${H()+60}px) rotate(0deg)`,offset:0},
+      {transform:`translate(${(x0+x1)/2}px,${H()-peak}px) rotate(${r/2}deg)`,offset:.45,easing:'ease-in'},
+      {transform:`translate(${x1}px,${H()+80}px) rotate(${r}deg)`,offset:1}
+    ],{duration:1500+Math.random()*700,delay:Math.random()*250,easing:'ease-out',fill:'both'});
+    a.onfinish=()=>d.remove();
+  }
+}
+let firstShown=false;
+
 next(); // un nouveau compliment à chaque ouverture
+rain();
+firstShown=true;
 
 // Mode appli hors ligne (actif une fois hébergée)
 if('serviceWorker' in navigator){
